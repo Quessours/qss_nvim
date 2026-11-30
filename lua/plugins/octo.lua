@@ -92,5 +92,6 @@ return {
         require('qss_nvim.octo-nvim.review_widths').setup()
         require('qss_nvim.octo-nvim.review_actions').setup()
         require('qss_nvim.octo-nvim.review_thread_folds').setup()
+        require('qss_nvim.octo-nvim.review_thread_delay').setup()
     end,
 }

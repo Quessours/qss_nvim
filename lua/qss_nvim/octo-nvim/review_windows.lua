@@ -20,7 +20,34 @@
 -- move the cursor back on each event loop tick. So the delayed update ignores
 -- the BufEnter events that it causes, and calls that arrive before the delayed
 -- update runs share the same delayed update.
+--
+-- When the cursor leaves a line with review comments, octo runs
+-- FileEntry:show_diff, which also runs `:doautocmd BufEnter`. The reload of an
+-- update then scrolls the code window one line up with `<C-y>`. With a large
+-- 'scrolloff', the scroll pushes the cursor back onto the commented line. So
+-- the delayed update does nothing while the two review windows are valid and
+-- the current window of the review already shows the current file.
 local M = {}
+
+---@return boolean
+local function layout_shows_current_buffer()
+    local layout = require('octo.reviews').get_current_layout()
+    if not layout then
+        return false
+    end
+    local file = layout:get_current_file()
+    if not file then
+        return false
+    end
+    local windows_valid = vim.api.nvim_win_is_valid(layout.left_winid)
+        and vim.api.nvim_win_is_valid(layout.right_winid)
+    local win = vim.api.nvim_get_current_win()
+    local buf = vim.api.nvim_get_current_buf()
+    local in_review_window = win == layout.left_winid or win == layout.right_winid
+    local shows_file = buf == file.left_bufid or buf == file.right_bufid
+    local layout_is_current = in_review_window and shows_file
+    return windows_valid and layout_is_current
+end
 
 local function defer_layout_update()
     local octo = require('octo')
@@ -39,6 +66,9 @@ local function defer_layout_update()
         scheduled = true
         vim.schedule(function()
             scheduled = false
+            if layout_shows_current_buffer() then
+                return
+            end
             running = true
             local ok, err = pcall(update)
             running = false

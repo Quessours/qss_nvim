@@ -10,6 +10,9 @@ for k, v in pairs(options) do
     vim.opt[k] = v
 end
 
+-- Neovim detects only the lowercase `.md` extension as markdown, so a `.MD` file also gets the markdown filetype here.
+vim.filetype.add({ extension = { MD = "markdown" } })
+
 local mappings = require("qss_nvim.mappings")
 
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
