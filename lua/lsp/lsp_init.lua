@@ -1,27 +1,33 @@
-local luals_config = require("lsp.configs.luals")
-local clangd_config = require("lsp.configs.clangd")
-local bashls_config = require("lsp.configs.bashls")
-local fishlsp_config = require("lsp.configs.fish_lsp")
-local pyright_config = require("lsp.configs.pyright")
-local typescript_config = require("lsp.configs.ts_ls")
-local sqls_config = require("lsp.configs.sqls")
-local plantumlls_config = require("lsp.configs.plantuml")
+-- Each server reads its configuration from after/lsp/<name>.lua. after/ comes
+-- last on the runtimepath, so these files win over the lsp/<name>.lua that
+-- nvim-lspconfig ships for the same server.
+vim.lsp.enable({
+    'luals',
+    'clangd',
+    'zls',
+    'bashls',
+    'fish_lsp',
+    'pyright',
+    'ts_ls',
+    'sqls',
+    'plantuml',
+    'qmlls',
+    'yamlls',
+})
 
-vim.lsp.config('luals', luals_config)
-vim.lsp.config('clangd', clangd_config)
-vim.lsp.config('bashls', bashls_config)
-vim.lsp.config('fish_lsp', fishlsp_config)
-vim.lsp.config('pyright', pyright_config)
-vim.lsp.config('ts_ls', typescript_config)
-vim.lsp.config('sqls', sqls_config)
-vim.lsp.config('plantuml', plantumlls_config)
-
-vim.lsp.enable('luals')
-vim.lsp.enable('clangd')
-vim.lsp.enable('zls')
-vim.lsp.enable('bashls')
-vim.lsp.enable('fish_lsp')
-vim.lsp.enable('pyright')
-vim.lsp.enable('ts_ls')
-vim.lsp.enable('sqls')
-vim.lsp.enable('plantuml')
+-- The right side of an Octo review diff is an octo:// buffer with an empty
+-- buftype, so vim.lsp.enable starts the servers of its filetype for it. clangd
+-- rejects each request on a URI other than file://, and the other servers
+-- cannot read the file either. When a server attaches to a buffer that is not
+-- a local file, the server leaves the buffer.
+vim.api.nvim_create_autocmd('LspAttach', {
+    callback = function(args)
+        local is_local_file = vim.startswith(vim.uri_from_bufnr(args.buf), 'file://')
+        if is_local_file then
+            return
+        end
+        vim.schedule(function()
+            vim.lsp.buf_detach_client(args.buf, args.data.client_id)
+        end)
+    end,
+})

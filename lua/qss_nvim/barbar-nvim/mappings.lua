@@ -1,4 +1,4 @@
-M = {
+local M = {
     n = {
         ["<TAB>"] = { "<cmd> BufferNext<CR>", "Go to next tab" },
         ["<S-TAB>"] = { "<cmd> BufferPrevious<CR>", "Go to previous tab" },
@@ -9,8 +9,8 @@ M = {
         ["<leader>ot"] = { "<cmd> BufferPick<CR>", "Select tab" },
         ["<leader>pt"] = { "<cmd> BufferPin<CR>", "Pin/unpin tab" },
         ["<leader>cct"] = { "<cmd> BufferClose<CR>", "Close tab" },
-        ["<leader>ot"] = { "<cmd> BufferPickDelete<CR>", "Close selected tab" },
-        ["<leader>rt"] = { "<cmd> BufferRestore<CR>", "Reopen closed tab" },
+        ["<leader>cst"] = { "<cmd> BufferPickDelete<CR>", "Close selected tab" },
+        ["<leader>cR"] = { "<cmd> BufferRestore<CR>", "Reopen closed tab" },
     }
 }
 

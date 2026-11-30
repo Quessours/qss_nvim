@@ -11,7 +11,9 @@ local function border(hl_name)
     }
 end
 
+local client_priority = require('qss_nvim.nvim-cmp.client_priority')
 local cmp = require('cmp')
+
 local options = {
     snippet = {
         expand = function(args)
@@ -38,13 +40,44 @@ local options = {
     }),
     sources = {
         { name = 'path' },
-        { name = 'nvim_lsp' },
+        {
+            name = 'nvim_lsp',
+            entry_filter = function(entry)
+                local source = entry.source.source
+                local client = source and source.client
+                local filter = client and client.config.filter_completion_item
+                if not filter then
+                    return true
+                end
+
+                local keep_item = filter(entry:get_completion_item())
+                return keep_item
+            end,
+        },
         { name = 'buffer',  keyword_length = 3 },
         { name = 'luasnip', keyword_length = 2 },
+    },
+    sorting = {
+        comparators = {
+            client_priority.compare,
+            cmp.config.compare.offset,
+            cmp.config.compare.exact,
+            cmp.config.compare.score,
+            cmp.config.compare.recently_used,
+            cmp.config.compare.locality,
+            cmp.config.compare.kind,
+            cmp.config.compare.sort_text,
+            cmp.config.compare.length,
+            cmp.config.compare.order,
+        },
     },
     preselect = 'item',
     completion = {
         completeopt = 'menu,menuone,noinsert'
+    },
+    performance = {
+        debounce = 20,
+        throttle = 10,
     },
     window = {
         documentation = {

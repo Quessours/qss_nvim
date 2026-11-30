@@ -1,4 +1,44 @@
+-- Group labels for the prefixes that hold more than one key. which-key v3 reads
+-- these from opts.spec; the leaf mappings themselves keep coming from each
+-- module's mappings.lua through apply_mappings.
 return {
+    spec = {
+        { "<leader>b",  group = "bookmarks" },
+        { "<leader>c",  group = "close tabs" },
+        { "<leader>d",  group = "debug" },
+        { "<leader>f",  group = "find" },
+        { "<leader>g",  group = "git" },
+        { "<leader>gc", group = "conflict" },
+        { "<leader>gh", group = "hunks" },
+        { "<leader>go", group = "octo" },
+        -- The <localleader> keys come from octo.nvim, and exist only in Octo
+        -- buffers. which-key hides a group that has no key in the current
+        -- buffer, so these labels show only there. The octo spec moves the
+        -- review keys to <localleader>r and the reaction and thread keys to
+        -- <localleader>t, see qss_nvim/octo-nvim/key_prefixes.lua.
+        { "<localleader>a",  group = "assignee" },
+        { "<localleader>c",  group = "comment" },
+        { "<localleader>d",  group = "discussion" },
+        { "<localleader>g",  group = "go to" },
+        { "<localleader>i",  group = "issue / state" },
+        { "<localleader>l",  group = "label" },
+        { "<localleader>n",  group = "notification" },
+        { "<localleader>p",  group = "pull request" },
+        { "<localleader>pr", group = "rebase" },
+        { "<localleader>ps", group = "squash" },
+        { "<localleader>r",  group = "review" },
+        { "<localleader>s",  group = "suggestion / stack" },
+        { "<localleader>t",  group = "reaction / thread" },
+        { "<leader>j",   group = "jira" },
+        { "<leader>ja",  group = "add / assign" },
+        { "<leader>jc",  group = "current" },
+        { "<leader>jm",  group = "move / mine" },
+        { "<leader>js",  group = "start" },
+        { "<leader>m",  group = "make" },
+        { "<leader>n",  group = "new" },
+        { "<leader>r",  group = "rust" },
+        { "<leader>S",  group = "session" },
+    },
     plugins = {
         marks = true,     -- shows a list of your marks on ' and `
         registers = true, -- shows your registers on " in NORMAL or <C-r> in INSERT mode
